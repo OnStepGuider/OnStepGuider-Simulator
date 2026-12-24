@@ -1,0 +1,33 @@
+name: Simulator tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Run regression tests and package the desktop app
+        run: ./gradlew --no-daemon test installDist distZip
+      - name: Verify simulated dropped frames
+        run: |
+          ./build/install/simulator/bin/simulator --config examples/drops.properties --frames 5 --images none --out runs/drops
+          python3 - <<'PY'
+          import csv
+          with open("runs/drops/guide.csv") as f:
+              dropped = [int(row["frame"]) for row in csv.DictReader(f) if row["state"] == "DROPPED"]
+          assert dropped == [5, 10, 15, 20], dropped
+          PY
