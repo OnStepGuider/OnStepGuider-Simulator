@@ -11,7 +11,7 @@
 使用 JDK 17。初次构建需要 Gradle 下载依赖。星表已随源码提供，运行时无需再下载。桌面和命令行共用一个程序，均无需 Android SDK。
 
 ```sh
-git clone https://github.com/tifisht/OnStepGuider-Simulator.git
+git clone https://github.com/OnStepGuider/OnStepGuider-Simulator.git
 cd OnStepGuider-Simulator
 ./gradlew test installDist
 ./build/install/simulator/bin/simulator --gui
